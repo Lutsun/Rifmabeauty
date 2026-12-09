@@ -1,129 +1,174 @@
-import { useState } from "react";
-import { createClient } from "@supabase/supabase-js";
+import { useEffect, useState } from 'react';
+import { createClient } from '@supabase/supabase-js';
+import { Instagram } from 'lucide-react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faSnapchat, faTiktok } from '@fortawesome/free-brands-svg-icons';
+import Logo from '../components/Logo';
+import { Snow, HollyDivider, SantaHat, Gloss } from '../components/noel/Decor';
+import { NOEL } from '../noel';
 
-// 🔐 CONFIG SUPABASE
+// Page de fermeture temporaire : compte à rebours jusqu'à l'ouverture des offres de Noël.
+// Elle s'affiche tant que la date NOEL.startDate n'est pas atteinte (voir isSiteClosed).
+
 const supabase = createClient(
-  "https://ucliznuennmgiyjsxgrk.supabase.co",
-  "sb_publishable_Ktuw5fw2JkAr_DnJVWzo1w_aR920Fk8" 
+  'https://ucliznuennmgiyjsxgrk.supabase.co',
+  'sb_publishable_Ktuw5fw2JkAr_DnJVWzo1w_aR920Fk8'
 );
 
+const socials = [
+  { href: 'https://www.instagram.com/rifma_beauty/', label: 'Instagram', icon: <Instagram className="w-5 h-5" /> },
+  { href: 'https://www.snapchat.com/add/rifma_beauty', label: 'Snapchat', icon: <FontAwesomeIcon icon={faSnapchat} className="w-5 h-5" /> },
+  { href: 'https://www.tiktok.com/@rifma.beauty', label: 'TikTok', icon: <FontAwesomeIcon icon={faTiktok} className="w-5 h-5" /> },
+];
+
+function useCountdown(target: Date) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  let ms = Math.max(0, target.getTime() - now);
+  const days = Math.floor(ms / 864e5); ms -= days * 864e5;
+  const hours = Math.floor(ms / 36e5); ms -= hours * 36e5;
+  const minutes = Math.floor(ms / 6e4); ms -= minutes * 6e4;
+  const seconds = Math.floor(ms / 1000);
+  return { days, hours, minutes, seconds, done: target.getTime() <= now };
+}
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
 export default function ComingSoon() {
-  const [email, setEmail] = useState("");
-  const [message, setMessage] = useState("");
+  const { days, hours, minutes, seconds, done } = useCountdown(NOEL.startDate);
+  const [email, setEmail] = useState('');
+  const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async () => {
-    if (!email || !email.includes("@")) {
-      setMessage("Email invalide.");
+  // À l'heure pile, on recharge : le site s'ouvre tout seul.
+  useEffect(() => {
+    if (done) window.location.reload();
+  }, [done]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email || !email.includes('@')) {
+      setMessage('Adresse email invalide.');
       return;
     }
-
     setLoading(true);
-
-    const { error } = await supabase
-      .from("customers")
-      .insert([{ email }]);
-
+    const { error } = await supabase.from('customers').insert([{ email }]);
     if (error) {
-      if (error.code === "23505") {
-        setMessage("Vous êtes déjà inscrit.");
-      } else {
-        setMessage("Erreur, réessayez.");
-      }
+      setMessage(error.code === '23505' ? 'Vous êtes déjà sur la liste ✨' : 'Une erreur est survenue, réessayez.');
     } else {
-      setMessage("Bienvenue dans la liste VIP ✨");
-      setEmail("");
+      setMessage('Vous êtes sur la liste VIP ✨ On vous prévient dès l’ouverture.');
+      setEmail('');
     }
-
     setLoading(false);
   };
 
+  const units = [
+    { value: days, label: days > 1 ? 'Jours' : 'Jour' },
+    { value: hours, label: 'Heures' },
+    { value: minutes, label: 'Minutes' },
+    { value: seconds, label: 'Secondes' },
+  ];
+
   return (
-    <div className="relative min-h-screen bg-black text-white flex flex-col items-center px-6 pt-10 pb-20 overflow-hidden">
+    <div className="relative min-h-screen overflow-hidden text-noel-cream bg-[radial-gradient(ellipse_at_50%_30%,#9a1a2e_0%,#6e0f1c_45%,#3a0610_100%)]">
+      <Snow />
 
-      {/* Background effet luxe */}
-      <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_20%_20%,#ffffff10,transparent_40%),radial-gradient(circle_at_80%_80%,#ffffff10,transparent_40%)]"></div>
+      {/* Glosses décoratifs sur les côtés (grands écrans) */}
+      <div aria-hidden="true" className="hidden lg:flex absolute left-[6%] bottom-0 gap-3 items-end opacity-90">
+        <Gloss color="#c4142c" className="w-14 -rotate-6" />
+        <Gloss color="#f4a7c8" className="w-12 rotate-3 translate-y-6" />
+      </div>
+      <div aria-hidden="true" className="hidden lg:flex absolute right-[6%] bottom-0 gap-3 items-end opacity-90">
+        <Gloss color="#d8b26e" className="w-12 -rotate-3 translate-y-6" />
+        <Gloss color="#8f1426" className="w-14 rotate-6" />
+      </div>
 
-      {/* Logo */}
-      <img
-        src="https://ucliznuennmgiyjsxgrk.supabase.co/storage/v1/object/public/images/RB_logo2.JPG"
-        alt="Rifma Beauty"
-        className="w-28 md:w-36 mb-8 object-contain"
-      />
-
-      {/* CONTENU */}
-      <div className="flex flex-col items-center -mt-10">
-
-        <h1 className="text-xl tracking-[0.5em] text-[#e8a0b7] mb-4">
-          RIFMA BEAUTY
-        </h1>
-
-        <p className="text-xs tracking-[0.4em] text-gray-400 mb-3">
-          SITE EN MAINTENANCE
-        </p>
-
-        <div className="w-10 h-[1px] bg-[#e8a0b7] mb-6"></div>
-
-        <h2 className="text-2xl md:text-4xl font-light mb-4 text-center">
-          NOUS REVENONS BIENTÔT
-        </h2>
-
-        <p className="max-w-lg text-center text-gray-400 leading-relaxed mb-8">
-          Nous travaillons actuellement sur une nouvelle expérience.
-          <br />
-          Le site est temporairement en maintenance le temps de préparer notre
-          nouvelle collection et d’intégrer les visuels de notre prochain shooting.
-        </p>
-
-        <div className="border border-[#e8a0b7] rounded-full p-5 mb-6">
-          <span className="text-[#e8a0b7] text-xl">✦</span>
+      <main className="relative z-10 max-w-3xl mx-auto px-5 pt-10 pb-12 flex flex-col items-center text-center min-h-screen">
+        <div className="relative">
+          <SantaHat className="absolute -top-7 -left-6 w-16 -rotate-[18deg] z-10" />
+          <Logo size={64} boxed />
         </div>
 
-        <p className="text-xs tracking-[0.3em] text-gray-500 mb-6">
-          BEAUTY IS COMING
+        <p className="mt-10 text-[11px] tracking-[0.45em] uppercase text-noel-gold">Fermeture temporaire</p>
+
+        <h1 className="mt-4 leading-none">
+          <span className="block font-script text-5xl sm:text-6xl text-noel-goldlight">Santa with</span>
+          <span className="block font-serif text-5xl sm:text-7xl font-semibold tracking-wide mt-1">Rifma Beauty</span>
+        </h1>
+
+        <p className="mt-6 max-w-xl text-base sm:text-lg text-noel-cream/80 font-light leading-relaxed">
+          Le Père Noël emballe vos glosses préférés 🎁 Notre boutique rouvre le{' '}
+          <span className="text-noel-goldlight font-normal">24 décembre</span> avec des offres jusqu’à{' '}
+          <span className="text-noel-goldlight font-normal">{NOEL.maxDiscountLabel}</span>, {NOEL.periodLabel}.
         </p>
 
-        {/* VIP */}
-        <div className="border border-[#e8a0b7]/30 rounded-xl p-6 w-full max-w-md backdrop-blur-sm mt-[-10px]">
+        {/* Compte à rebours */}
+        <div className="mt-10 grid grid-cols-4 gap-2.5 sm:gap-4 w-full max-w-lg" role="timer" aria-label="Temps restant avant l’ouverture">
+          {units.map((u) => (
+            <div key={u.label} className="rounded-2xl bg-noel-night/55 border border-noel-gold/35 py-4 sm:py-5 shadow-[0_10px_30px_rgba(0,0,0,0.25)]">
+              <div className="font-serif text-4xl sm:text-6xl font-semibold text-noel-goldlight tabular-nums leading-none">
+                {pad(u.value)}
+              </div>
+              <div className="mt-2 text-[10px] sm:text-xs tracking-[0.25em] uppercase text-noel-cream/65">{u.label}</div>
+            </div>
+          ))}
+        </div>
 
-          <p className="text-sm tracking-[0.3em] text-center mb-3">
-            REJOIGNEZ NOTRE LISTE VIP
+        <HollyDivider className="w-full max-w-sm mt-12" />
+
+        {/* Liste VIP */}
+        <section className="mt-10 w-full max-w-md rounded-3xl bg-noel-ivory text-noel-wine p-6 sm:p-8 shadow-2xl">
+          <h2 className="font-serif text-2xl sm:text-3xl font-semibold">Rejoignez la liste VIP</h2>
+          <p className="mt-2 text-sm text-noel-muted">
+            Soyez la première informée de l’ouverture et de nos offres de Noël.
           </p>
-
-          <p className="text-xs text-gray-400 text-center mb-6">
-            Soyez la première informée de notre lancement et de nos exclusivités.
-          </p>
-
-          <div className="flex flex-col sm:flex-row gap-3">
+          <form onSubmit={handleSubmit} className="mt-5 flex flex-col sm:flex-row gap-3">
+            <label htmlFor="vip-email" className="sr-only">Votre adresse email</label>
             <input
+              id="vip-email"
               type="email"
+              required
+              autoComplete="email"
               placeholder="Votre adresse email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="flex-1 px-4 py-3 bg-transparent border border-gray-600 outline-none text-sm"
+              className="flex-1 min-h-[48px] px-4 rounded-full bg-white border border-noel-blush text-sm text-noel-wine placeholder:text-noel-muted/70 outline-none focus:border-noel-red"
             />
-
             <button
-              onClick={handleSubmit}
+              type="submit"
               disabled={loading}
-              className="px-6 py-3 bg-[#e8a0b7] text-black text-sm hover:opacity-80 transition disabled:opacity-50"
+              className="min-h-[48px] px-6 rounded-full bg-noel-red text-white text-sm font-medium tracking-wider hover:bg-noel-velvet transition-colors disabled:opacity-60"
             >
-              {loading ? "..." : "ACCÈS VIP"}
+              {loading ? '…' : 'Je m’inscris'}
             </button>
-          </div>
+          </form>
+          {message && <p className="mt-4 text-sm text-noel-red" role="status">{message}</p>}
+        </section>
 
-          {message && (
-            <p className="text-xs text-center mt-4 text-[#e8a0b7]">
-              {message}
-            </p>
-          )}
+        {/* Réseaux */}
+        <div className="mt-10 flex items-center gap-3">
+          {socials.map((s) => (
+            <a
+              key={s.label}
+              href={s.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={s.label}
+              className="w-11 h-11 rounded-full border border-noel-gold/45 flex items-center justify-center text-noel-goldlight hover:bg-white/10 transition-colors"
+            >
+              {s.icon}
+            </a>
+          ))}
         </div>
-      </div>
+        <p className="mt-3 text-xs text-noel-cream/60">Suivez les coulisses de la collection sur nos réseaux.</p>
 
-      {/* Footer */}
-      <p className="mt-10 text-xs text-gray-600 text-center">
-        © {new Date().getFullYear()} RIFMA BEAUTY. TOUS DROITS RÉSERVÉS.
-      </p>
+        <p className="mt-auto pt-10 text-[11px] tracking-[0.2em] uppercase text-noel-cream/45">
+          © {new Date().getFullYear()} Rifma Beauty Cosmetics
+        </p>
+      </main>
     </div>
   );
 }

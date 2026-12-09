@@ -10,12 +10,14 @@ import CheckoutPage from './pages/CheckoutPage';
 import CartDrawer from './components/CartDrawer'; 
 import { CartProvider } from './components/CartContext'; 
 import ComingSoon from './pages/ComingSoon';
+import { isSiteClosed } from './noel';
 import WelcomeScreen from './pages/WelcomeScreen';
 
 type Page = 'home' | 'shop' | 'product' | 'about' | 'contact' | 'checkout';
 
 function App() {
-  const Maintenance = false;
+  // Site fermé jusqu'à l'ouverture de Noël (NOEL.startDate). Aperçu : ajouter ?apercu à l'URL.
+  const [siteClosed] = useState(isSiteClosed);
 
   // ========== TOUS LES HOOKS ICI (AVANT TOUT RETURN) ==========
   const [currentPage, setCurrentPage] = useState<Page>('home');
@@ -54,13 +56,13 @@ function App() {
     setShowWelcome(false);
   };
 
+  if (siteClosed) {
+    return <ComingSoon />;
+  }
   // AFFICHER LE WELCOME SCREEN 
   if (showWelcome) {
     return <WelcomeScreen onEnter={handleWelcomeComplete} />;
   }
-  if (Maintenance) {
-    return <ComingSoon />;
-  } 
 
   const handleNavigate = (page: string, productId?: string) => {
     setIsPageTransitioning(true);

@@ -3,10 +3,17 @@ const { createClient } = require('@supabase/supabase-js');
 require('dotenv').config();
 
 const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseKey = process.env.SUPABASE_ANON_KEY;
+// Le serveur utilise la clé secrète (service_role) : elle passe outre les règles RLS,
+// ce qui permet de bloquer la lecture publique des tables sans casser l'API.
+// Cette clé ne doit JAMAIS être mise dans le frontend.
+const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const supabaseKey = serviceKey || process.env.SUPABASE_ANON_KEY;
 
 if (!supabaseUrl || !supabaseKey) {
-  throw new Error('Supabase URL et Anon Key requis dans .env');
+  throw new Error('SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY requis dans .env');
+}
+if (!serviceKey) {
+  console.warn('⚠️ SUPABASE_SERVICE_ROLE_KEY absente : utilisation de la clé publique (accès limité par RLS).');
 }
 
 const supabase = createClient(supabaseUrl, supabaseKey);

@@ -3,6 +3,7 @@ import ProductCard from '../components/ProductCard';
 import { apiService, Product } from '../services/apiService';
 import { useCart } from '../components/CartContext';
 import { ArrowRight } from 'lucide-react';
+import { Snow } from '../components/noel/Decor';
 
 interface ShopProps {
   onNavigate: (page: string, productId?: string) => void;
@@ -17,7 +18,7 @@ export default function Shop({ onNavigate }: ShopProps) {
   const [bodyCareProducts, setBodyCareProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [, setError] = useState<string | null>(null);
-  const { addToCart } = useCart();
+  const { addToCart, setIsCartOpen } = useCart();
   const productsSectionRef = useRef<HTMLDivElement>(null);
   const lipLinersSectionRef = useRef<HTMLDivElement>(null);
   const bodyCareSectionRef = useRef<HTMLDivElement>(null);
@@ -123,312 +124,197 @@ export default function Shop({ onNavigate }: ShopProps) {
     }, 200);
   };
 
+  const renderGrid = (list: Product[]) => (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      {list.map((product) => (
+        <ProductCard
+          key={product.id}
+          product={product}
+          onProductClick={(id) => onNavigate('product', id)}
+          onAddToCart={() => addToCart(product)}
+        />
+      ))}
+    </div>
+  );
+
+  const SectionTitle = ({ kicker, title, text }: { kicker: string; title: string; text: string }) => (
+    <div className="text-center mb-12">
+      <p className="text-xs tracking-[0.2em] uppercase text-noel-gold">{kicker}</p>
+      <h2 className="mt-2 font-serif font-medium text-[38px] md:text-[46px] text-noel-cream">{title}</h2>
+      <p className="mt-2 text-noel-cream/80 font-light max-w-2xl mx-auto">{text}</p>
+    </div>
+  );
+
   if (loading) {
     return (
-      <div className="min-h-screen pt-20 flex items-center justify-center bg-white">
+      <div className="min-h-screen flex items-center justify-center bg-noel-deep">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-rose-400 mx-auto"></div>
-          <p className="mt-4 text-gray-500 font-light">Chargement des produits...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-noel-gold mx-auto"></div>
+          <p className="mt-4 text-noel-cream/70 font-light">Chargement des produits...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* Hero Section - CORRIGÉ POUR MOBILE */}
-      <section className="relative h-[70vh] min-h-[500px] md:min-h-[600px] overflow-hidden">
-        {/* Image de fond - sans bg-fixed pour mobile */}
-        <div className="absolute inset-0">
-          <img
-            src="https://ucliznuennmgiyjsxgrk.supabase.co/storage/v1/object/public/images/image9.JPG"
-            alt="RIFMA Beauty Boutique"
-            className="w-full h-full object-cover object-center"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-black/30" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/40" />
-        </div>
-
-        <div className="relative z-10 h-full flex flex-col items-center justify-center text-center px-4">
-          <div className="max-w-3xl mx-auto">
-            <h1 className="text-4xl md:text-5xl lg:text-7xl font-light tracking-wide text-white mb-4 drop-shadow-2xl">
-              Notre Boutique
-            </h1>
-            <div className="w-16 h-px bg-rose-300 mx-auto mb-6" />
-            <p className="text-sm md:text-base lg:text-lg font-light text-white/80 max-w-2xl mx-auto leading-relaxed drop-shadow-md">
-              Découvrez une sélection unique de produits pensés pour révéler votre beauté naturelle
-            </p>
-          </div>
-        </div>
-
-        {/* Curved divider */}
-        <div className="absolute bottom-0 left-0 right-0">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 120" className="w-full h-auto">
-            <path fill="#ffffff" fillOpacity="1" d="M0,64L80,69.3C160,75,320,85,480,80C640,75,800,53,960,48C1120,43,1280,53,1360,58.7L1440,64L1440,120L1360,120C1280,120,1120,120,960,120C800,120,640,120,480,120C320,120,160,120,80,120L0,120Z"></path>
-          </svg>
+    <div className="min-h-screen bg-noel-deep text-noel-cream">
+      {/* Hero */}
+      <section className="relative overflow-hidden">
+        <img
+          src="https://ucliznuennmgiyjsxgrk.supabase.co/storage/v1/object/public/images/image9.JPG"
+          alt=""
+          className="absolute inset-0 w-full h-full object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_30%,rgba(154,26,46,0.78)_0%,rgba(110,15,28,0.86)_55%,rgba(74,8,18,0.95)_100%)]" />
+        <Snow className="opacity-50" />
+        <div className="relative max-w-4xl mx-auto px-5 text-center pt-20 pb-24">
+          <p className="mb-2 text-[13px] tracking-[0.16em] uppercase text-noel-cream/70">Accueil / Boutique</p>
+          <p className="font-script text-[56px] md:text-[64px] leading-none text-noel-goldlight">La Boutique</p>
+          <h1 className="mb-3 font-serif font-medium text-[52px] md:text-[64px] leading-tight">de Noël</h1>
+          <p className="mx-auto max-w-[560px] text-[17px] font-light leading-relaxed text-noel-cream/85">
+            Glosses, lip liners et baumes : toute la gamme Rifma à prix de fête, pour vous faire plaisir ou glisser sous le sapin.
+          </p>
         </div>
       </section>
 
       {/* Collections */}
-      <section className="py-24 bg-white">
+      <section className="py-16 md:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <span className="text-xs font-light tracking-[0.2em] uppercase text-rose-400">
-              Nos Collections
-            </span>
-            <h2 className="text-3xl md:text-4xl font-light tracking-wide text-gray-900 mt-2">
-              L'Art de la Beauté
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {collections.map((collection) => (
-              <div
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[
+              ...collections.map((c) => ({ ...c, onClick: () => handleCollectionClick(c.id), cta: 'Découvrir' })),
+              ...(bodyCareProducts.length > 0
+                ? [{
+                    id: 'body-care',
+                    name: bodyCareHero.title,
+                    subtitle: bodyCareHero.subtitle,
+                    description: bodyCareHero.description,
+                    image: bodyCareHero.image,
+                    tag: bodyCareHero.tag,
+                    onClick: scrollToBodyCare,
+                    cta: 'Découvrir la nouveauté',
+                  }]
+                : []),
+            ].map((collection) => (
+              <button
                 key={collection.id}
-                className="group relative bg-stone-50 rounded-2xl overflow-hidden cursor-pointer"
-                onClick={() => handleCollectionClick(collection.id)}
+                onClick={collection.onClick}
+                aria-pressed={selectedCollection === collection.id}
+                className={`group text-left rounded-[18px] overflow-hidden bg-noel-wine border transition-colors duration-300 ${
+                  selectedCollection === collection.id ? 'border-noel-gold' : 'border-noel-gold/20 hover:border-noel-gold/60'
+                }`}
               >
-                <div className="relative h-80 overflow-hidden">
+                <div className="relative h-64 overflow-hidden">
                   <img
                     src={collection.image}
-                    alt={collection.name}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
-                  
-                  <div className="absolute top-4 left-4">
-                    <span className="inline-block px-3 py-1 bg-white/90 backdrop-blur-sm rounded-full text-xs font-light tracking-wider text-gray-800">
-                      {collection.tag}
-                    </span>
-                  </div>
-                  
-                  <div className="absolute inset-0 bg-rose-500/0 group-hover:bg-rose-500/20 transition-colors duration-500" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-noel-wine via-noel-wine/20 to-transparent" />
+                  <span className="absolute top-4 left-4 px-3 py-1 bg-noel-velvet text-white rounded-full text-xs tracking-wider">
+                    {collection.tag}
+                  </span>
                 </div>
-                
-                <div className="p-6 text-center">
-                  <h3 className="text-xl font-light tracking-wide text-gray-900 mb-1">
-                    {collection.name}
-                  </h3>
-                  <p className="text-xs font-light tracking-[0.2em] uppercase text-rose-400 mb-3">
-                    {collection.subtitle}
-                  </p>
-                  <p className="text-gray-500 text-sm font-light leading-relaxed mb-4">
-                    {collection.description}
-                  </p>
-                  <div className="inline-flex items-center gap-2 text-sm font-light text-gray-600 group-hover:text-rose-500 transition-colors">
-                    Découvrir
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                  </div>
+                <div className="p-6 pt-2 text-center">
+                  <h3 className="font-serif text-[26px] font-medium">{collection.name}</h3>
+                  <p className="text-xs tracking-[0.2em] uppercase text-noel-gold mb-3">{collection.subtitle}</p>
+                  <p className="text-noel-cream/75 text-sm font-light leading-relaxed mb-4">{collection.description}</p>
+                  <span className="inline-flex items-center gap-2 text-sm text-noel-goldlight">
+                    {collection.cta}
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
+                  </span>
                 </div>
-              </div>
+              </button>
             ))}
-
-            {/* Carte Body Care */}
-            {bodyCareProducts.length > 0 && (
-              <div
-                className="group relative bg-stone-50 rounded-2xl overflow-hidden cursor-pointer"
-                onClick={scrollToBodyCare}
-              >
-                <div className="relative h-80 overflow-hidden">
-                  <img
-                    src={bodyCareHero.image}
-                    alt="Body Care"
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
-                  
-                  <div className="absolute top-4 left-4">
-                    <span className="inline-block px-3 py-1 bg-rose-500 text-white rounded-full text-xs font-light tracking-wider animate-pulse">
-                      {bodyCareHero.tag}
-                    </span>
-                  </div>
-                  
-                  <div className="absolute inset-0 bg-rose-500/0 group-hover:bg-rose-500/20 transition-colors duration-500" />
-                </div>
-                
-                <div className="p-6 text-center">
-                  <h3 className="text-xl font-light tracking-wide text-gray-900 mb-1">
-                    {bodyCareHero.title}
-                  </h3>
-                  <p className="text-xs font-light tracking-[0.2em] uppercase text-rose-400 mb-3">
-                    {bodyCareHero.subtitle}
-                  </p>
-                  <p className="text-gray-500 text-sm font-light leading-relaxed mb-4">
-                    {bodyCareHero.description}
-                  </p>
-                  <div className="inline-flex items-center gap-2 text-sm font-light text-gray-600 group-hover:text-rose-500 transition-colors">
-                    Découvrir la nouveauté
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                  </div>
-                </div>
-              </div>
-            )}
           </div>
         </div>
       </section>
 
-      {/* Section produits (Glosses + Lip Balms) */}
-      <div ref={productsSectionRef}>
-        {selectedCollection !== 'all' && (
-          <section className="py-16 bg-stone-50">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="flex justify-between items-center mb-8 pb-4 border-b border-gray-200">
-                <div>
-                  <button
-                    onClick={() => setSelectedCollection('all')}
-                    className="text-sm font-light text-gray-400 hover:text-gray-600 transition-colors flex items-center gap-1"
-                  >
-                    ← Tous les produits
-                  </button>
-                  <h3 className="text-2xl font-light tracking-wide text-gray-900 mt-2">
-                    {selectedCollection}
-                  </h3>
-                  <p className="text-gray-500 text-sm font-light mt-1">
-                    {products.length} produit{products.length > 1 ? 's' : ''}
-                  </p>
-                </div>
-              </div>
-
-              {products.length === 0 ? (
-                <div className="text-center py-16 bg-white rounded-2xl">
-                  <p className="text-gray-500">Aucun produit trouvé dans cette collection</p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
-                  {products.map((product) => (
-                    <ProductCard
-                      key={product.id}
-                      product={product}
-                      onProductClick={(id) => onNavigate('product', id)}
-                      onAddToCart={() => addToCart(product)}
-                    />
-                  ))}
-                </div>
+      {/* Glosses (toutes collections ou collection choisie) */}
+      <section ref={productsSectionRef} className="py-16 border-t border-noel-gold/20 scroll-mt-[var(--header-h)]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap justify-between items-end gap-4 mb-8 pb-4 border-b border-noel-gold/25">
+            <div>
+              {selectedCollection !== 'all' && (
+                <button
+                  onClick={() => setSelectedCollection('all')}
+                  className="text-sm text-noel-cream/60 hover:text-noel-goldlight transition-colors"
+                >
+                  ← Tous les produits
+                </button>
               )}
+              <h2 className="font-serif font-medium text-[32px] md:text-[38px]">
+                {selectedCollection === 'all' ? 'Nos Soins & Glosses' : selectedCollection}
+              </h2>
             </div>
-          </section>
-        )}
-      </div>
-
-      {/* Section Glosses & Lip Balms - toujours visible */}
-      {selectedCollection === 'all' && (
-        <section className="py-16 bg-stone-50">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="mb-8 pb-4 border-b border-gray-200">
-              <h3 className="text-2xl font-light tracking-wide text-gray-900">
-                Nos Soins & Glosses
-              </h3>
-              <p className="text-gray-500 text-sm font-light mt-1">
-                {products.length} produits
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
-              {products.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  onProductClick={(id) => onNavigate('product', id)}
-                  onAddToCart={() => addToCart(product)}
-                />
-              ))}
-            </div>
+            <p className="text-noel-cream/70 text-sm">
+              {products.length} produit{products.length > 1 ? 's' : ''}
+            </p>
           </div>
-        </section>
-      )}
+          {products.length === 0 ? (
+            <p className="text-center py-16 text-noel-cream/70">Aucun produit trouvé dans cette collection</p>
+          ) : (
+            renderGrid(products)
+          )}
+        </div>
+      </section>
 
-      {/* Section Lip Balms - toujours visible */}
       {lipBalms.length > 0 && (
-        <section className="py-16 bg-stone-50">
+        <section className="py-16 bg-noel-wine">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-12">
-              <span className="text-xs font-light tracking-[0.2em] uppercase text-rose-400">
-                Douceur & Hydratation
-              </span>
-              <h2 className="text-3xl md:text-4xl font-light tracking-wide text-gray-900 mt-2">
-                Lip Balms
-              </h2>
-              <div className="w-16 h-px bg-rose-300 mx-auto mt-4 mb-4" />
-              <p className="text-gray-500 font-light max-w-2xl mx-auto">
-                Des baumes nourrissants pour des lèvres douces et parfaitement hydratées
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
-              {lipBalms.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  onProductClick={(id) => onNavigate('product', id)}
-                  onAddToCart={() => addToCart(product)}
-                />
-              ))}
-            </div>
+            <SectionTitle
+              kicker="Douceur & Hydratation"
+              title="Lip Balms"
+              text="Des baumes nourrissants pour des lèvres douces et parfaitement hydratées"
+            />
+            {renderGrid(lipBalms)}
           </div>
         </section>
       )}
 
-      {/* Section Body Care - toujours visible avec ref */}
       {bodyCareProducts.length > 0 && (
-        <section ref={bodyCareSectionRef} className="py-20 bg-white scroll-mt-20">
+        <section ref={bodyCareSectionRef} className="py-20 scroll-mt-[var(--header-h)]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-12">
-              <span className="text-xs font-light tracking-[0.2em] uppercase text-rose-400">
-                Éclat & Hydratation
-              </span>
-              <h2 className="text-3xl md:text-4xl font-light tracking-wide text-gray-900 mt-2">
-                Notre Huile Scintillante
-              </h2>
-              <div className="w-16 h-px bg-rose-300 mx-auto mt-4 mb-4" />
-              <p className="text-gray-500 font-light max-w-2xl mx-auto">
-                Une formule unique qui enveloppe votre corps d'un voile lumineux et d'une hydratation intense
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
-              {bodyCareProducts.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  onProductClick={(id) => onNavigate('product', id)}
-                  onAddToCart={() => addToCart(product)}
-                />
-              ))}
-            </div>
+            <SectionTitle
+              kicker="Éclat & Hydratation"
+              title="Notre Huile Scintillante"
+              text="Une formule unique qui enveloppe votre corps d'un voile lumineux et d'une hydratation intense"
+            />
+            {renderGrid(bodyCareProducts)}
           </div>
         </section>
       )}
 
-      {/* Section Lips Liners - toujours visible */}
       {lipLiners.length > 0 && (
-        <section ref={lipLinersSectionRef} className="py-16 bg-white scroll-mt-20">
+        <section ref={lipLinersSectionRef} className="py-16 bg-noel-wine scroll-mt-[var(--header-h)]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-12">
-              <span className="text-xs font-light tracking-[0.2em] uppercase text-rose-400">
-                Précision & Élégance
-              </span>
-              <h2 className="text-3xl md:text-4xl font-light tracking-wide text-gray-900 mt-2">
-                Lips Liners
-              </h2>
-              <div className="w-16 h-px bg-rose-300 mx-auto mt-4 mb-4" />
-              <p className="text-gray-500 font-light max-w-2xl mx-auto">
-                Des contours précis pour des lèvres parfaitement définies
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
-              {lipLiners.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  onProductClick={(id) => onNavigate('product', id)}
-                  onAddToCart={() => addToCart(product)}
-                />
-              ))}
-            </div>
+            <SectionTitle
+              kicker="Précision & Élégance"
+              title="Lips Liners"
+              text="Des contours précis pour des lèvres parfaitement définies"
+            />
+            {renderGrid(lipLiners)}
           </div>
         </section>
       )}
+
+      {/* Bandeau panier */}
+      <section className="bg-noel-cream text-noel-wine">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-9 flex flex-wrap justify-between items-center gap-5">
+          <div>
+            <p className="font-script text-[40px] leading-tight">Un petit plus sous le sapin</p>
+            <p className="text-base font-light text-[#5a2a32]">Composez votre panier et faites-vous plaisir pour les fêtes.</p>
+          </div>
+          <button
+            onClick={() => setIsCartOpen(true)}
+            className="inline-flex items-center min-h-[50px] px-8 rounded-full bg-noel-velvet text-white font-medium hover:bg-noel-red transition-colors duration-300"
+          >
+            Voir mon panier
+          </button>
+        </div>
+      </section>
     </div>
   );
 }

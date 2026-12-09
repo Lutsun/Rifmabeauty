@@ -8,11 +8,12 @@ export default function CartIcon() {
   return (
     <button
       onClick={() => setIsCartOpen(true)}
-      className="text-white/80 hover:text-white transition-colors relative"
+      aria-label={`Panier, ${itemCount} article${itemCount > 1 ? 's' : ''}`}
+      className="relative w-11 h-11 flex items-center justify-center text-noel-cream hover:text-white transition-colors"
     >
       <ShoppingBag className="w-5 h-5" />
       {itemCount > 0 && (
-        <span className="absolute -top-2 -right-2 bg-rose-400 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">
+        <span className="absolute top-1 right-0.5 bg-noel-gold text-noel-deep text-[11px] font-medium w-5 h-5 rounded-full flex items-center justify-center">
           {itemCount > 9 ? '9+' : itemCount}
         </span>
       )}

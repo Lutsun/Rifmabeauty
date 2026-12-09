@@ -8,7 +8,47 @@
   }
 
   body {
-    @apply text-gray-900;
+    @apply text-gray-900 font-sans bg-noel-deep;
+  }
+
+  :root {
+    /* Hauteur du bandeau promo + barre de navigation (header fixe) */
+    --header-h: 117px;
+  }
+}
+
+@layer components {
+  /* Flocons de neige du thème Noël */
+  /* La neige tombe via transform sur un calque à part (animé par le GPU,
+     sans repeindre la page à chaque image). */
+  .noel-snow {
+    overflow: hidden;
+  }
+
+  .noel-snow::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -1260px;
+    bottom: 0;
+    will-change: transform;
+    background-image:
+      radial-gradient(circle, rgba(255, 255, 255, 0.85) 1.2px, transparent 1.6px),
+      radial-gradient(circle, rgba(255, 255, 255, 0.5) 1px, transparent 1.4px);
+    background-size: 140px 140px, 90px 90px;
+    background-position: 0 0, 45px 60px;
+    animation: noelSnow 60s linear infinite;
+  }
+
+  /* 1260 px = multiple commun des deux motifs (140 et 90) : la boucle ne saute pas. */
+  @keyframes noelSnow {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(0, 1260px, 0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .noel-snow::before { animation: none; }
   }
 }
 

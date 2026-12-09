@@ -64,15 +64,15 @@ function App() {
 
   const handleNavigate = (page: string, productId?: string) => {
     setIsPageTransitioning(true);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
 
     setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'instant' });
       setCurrentPage(page as Page);
       if (productId) {
         setSelectedProductId(productId);
       }
       setIsPageTransitioning(false);
-    }, 300);
+    }, 150);
   };
 
   const renderPage = () => {
@@ -84,7 +84,7 @@ function App() {
       case 'product':
         return <ProductDetail productId={selectedProductId} onNavigate={handleNavigate} />;
       case 'about':
-        return <About />;
+        return <About onNavigate={handleNavigate} />;
       case 'contact':
         return <Contact />;
       case 'checkout':
@@ -96,13 +96,14 @@ function App() {
 
   return (
     <CartProvider>
-      <div className="min-h-screen bg-white">
+      <div className="min-h-screen bg-noel-deep">
         <Header currentPage={currentPage} onNavigate={handleNavigate} />
         
         <CartDrawer onNavigate={handleNavigate} />
         
         <main
-          className={`transition-opacity duration-300 ${
+          style={{ paddingTop: 'var(--header-h)' }}
+          className={`bg-white transition-opacity duration-150 ${
             isPageTransitioning ? 'opacity-0' : 'opacity-100'
           }`}
         >

@@ -1,5 +1,6 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { gsap } from 'gsap';
+import Logo from '../components/Logo';
 
 interface WelcomeScreenProps {
   onEnter: () => void;
@@ -11,7 +12,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnter }) => {
   const titleRef = useRef<HTMLDivElement>(null);
   const subtitleRef = useRef<HTMLParagraphElement>(null);
   const lineRef = useRef<HTMLDivElement>(null);
-  const logoRef = useRef<HTMLImageElement>(null);
+  const logoRef = useRef<HTMLDivElement>(null);
 
   const [isExiting, setIsExiting] = useState(false);
 
@@ -182,13 +183,9 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnter }) => {
       <div className="relative z-10 text-center px-4 w-full">
         {/* Logo */}
         <div className="flex justify-center mb-6">
-          <img
-            ref={logoRef}
-            src="https://ucliznuennmgiyjsxgrk.supabase.co/storage/v1/object/public/images/RB_logo2.JPG"
-            alt="RIFMA Beauty"
-            className="w-24 h-auto object-contain"
-            style={{ opacity: 0 }}
-          />
+          <div ref={logoRef} style={{ opacity: 0 }}>
+            <Logo size={56} boxed />
+          </div>
         </div>
 
         {/* Titre RIFMA */}

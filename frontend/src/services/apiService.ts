@@ -25,11 +25,24 @@ export interface Product {
   promotion_end_date?: string;
 }
 
+// Cache mémoire : le catalogue n'est téléchargé qu'une fois par minute,
+// la navigation entre les pages devient instantanée.
+const CACHE_MS = 60_000;
+const productsCache = new Map<string, { at: number; data: Promise<Product[]> }>();
+
 export const apiService = {
-  async getAllProducts(category?: string, featured?: boolean): Promise<Product[]> {
+  getAllProducts(category?: string, featured?: boolean): Promise<Product[]> {
+    const key = `${category ?? 'all'}|${featured ? 1 : 0}`;
+    const hit = productsCache.get(key);
+    if (hit && Date.now() - hit.at < CACHE_MS) return hit.data;
+    const data = this.fetchAllProducts(category, featured);
+    productsCache.set(key, { at: Date.now(), data });
+    data.catch(() => productsCache.delete(key));
+    return data;
+  },
+
+  async fetchAllProducts(category?: string, featured?: boolean): Promise<Product[]> {
     try {
-      console.log('🌍 Environnement:', import.meta.env.MODE);
-      console.log('📡 URL de base:', API_BASE_URL);
       
       let url = `${API_BASE_URL}/api/products`;
       const params = new URLSearchParams();
@@ -47,7 +60,6 @@ export const apiService = {
         url += `?${queryString}`;
       }
       
-      console.log('🔗 URL complète:', url);
       
       const response = await fetch(url, {
         headers: {
@@ -64,10 +76,8 @@ export const apiService = {
       
       const data = await response.json();
       
-      console.log('✅ Réponse API:', data);
       
       if (data.success) {
-        console.log(`📦 ${data.data?.length || 0} produits récupérés`);
         return data.data.map((p: any) => ({
           id: p.id,
           productId: p.productId,
